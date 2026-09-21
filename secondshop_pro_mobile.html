@@ -140,9 +140,11 @@ select option{background:var(--s1)}
 @media print{
  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
  body{background:#fff!important;margin:0;padding:0}
- #login,#app,#sb,#topbar,#bnav,#mmenu,#wov,
+ #login,#sidebar,#topbar,#bnav,#mmenu,#wov,#fab,
  .ov:not(.on),#toast,#btn-install,
- .mh,.ma,#pma1,#pma2,#ps1{display:none!important}
+ .mh,.ma,#pma1,#pma2,#ps1,
+ .pg,.ni,.sb-logo{display:none!important}
+ #app,#content{display:block!important;margin:0!important;padding:0!important;max-height:none!important}
  .ov.on{
  position:static!important;background:none!important;
  padding:0!important;display:block!important;
@@ -303,14 +305,7 @@ select option{background:var(--s1)}
 .fab-item{display:flex;align-items:center;gap:8px;cursor:pointer}
 .fab-lbl{background:var(--s1);border:1px solid var(--bd);color:var(--tx);padding:5px 12px;border-radius:20px;font-size:.78rem;font-weight:600;white-space:nowrap}
 .fab-btn{width:44px;height:44px;border-radius:50%;border:none;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,.3)}
-#sidebar{display:none!important}
-#content{padding:10px;margin:0;padding-bottom:68px}
-.form-grid{grid-template-columns:1fr}
-.fg.full{grid-column:1}
-.qbig{padding:16px 8px}
-.qbig-ic{font-size:2.2rem}
-.qbig-lbl{font-size:.95rem}
-#fab{bottom:76px}</style>
+#sidebar{display:none!important}#content{padding:10px;margin:0;padding-bottom:68px}.form-grid{grid-template-columns:1fr}.fg.full{grid-column:1}.qbig{padding:16px 8px}.qbig-ic{font-size:2.2rem}.qbig-lbl{font-size:.95rem}#fab{bottom:76px}</style>
 </head>
 <body>
 
@@ -767,9 +762,58 @@ select option{background:var(--s1)}
         </div>
       </div>
     </div>
-    <div class="card">
-      <div class="ch" style="padding:8px 12px"><h3 style="font-size:.8rem">🕐 Operaciones de hoy</h3><span id="qs-hoy-tot" style="font-size:.75rem;font-weight:700;color:var(--gr)"></span></div>
-      <div id="qs-ops" style="padding:4px 6px"></div>
+    <div class="card" style="margin-bottom:10px">
+      <div class="ch" style="padding:8px 14px;background:var(--s2);border-radius:var(--r) var(--r) 0 0">
+        <h3 style="font-size:.85rem;font-weight:800">📊 Resumen de hoy — <span id="qs-fecha-hoy" style="color:var(--t2);font-weight:500"></span></h3>
+        <button class="btn b-gh" style="font-size:.7rem;padding:4px 10px" onclick="printDiario()">🖨️ Imprimir</button>
+      </div>
+      
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-bottom:1px solid var(--bd)">
+        <div style="padding:12px 8px;text-align:center;border-right:1px solid var(--bd)">
+          <div style="font-size:.6rem;color:var(--t2);text-transform:uppercase;font-weight:700;margin-bottom:4px">Ventas</div>
+          <div id="qs-v-tot" style="font-size:1.2rem;font-weight:900;color:var(--gr)">0 €</div>
+          <div id="qs-v-num" style="font-size:.65rem;color:var(--t2)">0 ops</div>
+        </div>
+        <div style="padding:12px 8px;text-align:center;border-right:1px solid var(--bd)">
+          <div style="font-size:.6rem;color:var(--t2);text-transform:uppercase;font-weight:700;margin-bottom:4px">Compras</div>
+          <div id="qs-a-tot" style="font-size:1.2rem;font-weight:900;color:var(--pu)">0 €</div>
+          <div id="qs-a-num" style="font-size:.65rem;color:var(--t2)">0 ops</div>
+        </div>
+        <div style="padding:12px 8px;text-align:center;border-right:1px solid var(--bd)">
+          <div style="font-size:.6rem;color:var(--t2);text-transform:uppercase;font-weight:700;margin-bottom:4px">Repars.</div>
+          <div id="qs-r-tot" style="font-size:1.2rem;font-weight:900;color:var(--or)">0 €</div>
+          <div id="qs-r-num" style="font-size:.65rem;color:var(--t2)">0 ops</div>
+        </div>
+        <div style="padding:12px 8px;text-align:center">
+          <div style="font-size:.6rem;color:var(--t2);text-transform:uppercase;font-weight:700;margin-bottom:4px">Beneficio</div>
+          <div id="qs-ben-tot" style="font-size:1.2rem;font-weight:900">0 €</div>
+          <div id="qs-ben-pct" style="font-size:.65rem;color:var(--t2)">margen</div>
+        </div>
+      </div>
+      
+      <div style="padding:6px 0">
+        <div style="padding:5px 12px;font-size:.65rem;font-weight:800;text-transform:uppercase;color:var(--t3);display:flex;justify-content:space-between">
+          <span>💰 Ventas del día</span>
+          <span id="qs-v-subtot" style="color:var(--gr)"></span>
+        </div>
+        <div id="qs-v-list" style="max-height:160px;overflow-y:auto"></div>
+      </div>
+      
+      <div style="padding:6px 0;border-top:1px solid var(--bd)">
+        <div style="padding:5px 12px;font-size:.65rem;font-weight:800;text-transform:uppercase;color:var(--t3);display:flex;justify-content:space-between">
+          <span>🛒 Compras del día</span>
+          <span id="qs-a-subtot" style="color:var(--pu)"></span>
+        </div>
+        <div id="qs-a-list" style="max-height:120px;overflow-y:auto"></div>
+      </div>
+      
+      <div style="padding:6px 0;border-top:1px solid var(--bd)">
+        <div style="padding:5px 12px;font-size:.65rem;font-weight:800;text-transform:uppercase;color:var(--t3);display:flex;justify-content:space-between">
+          <span>🔧 Reparaciones del día</span>
+          <span id="qs-r-subtot" style="color:var(--or)"></span>
+        </div>
+        <div id="qs-r-list" style="max-height:120px;overflow-y:auto"></div>
+      </div>
     </div>
   </div>
   
@@ -875,7 +919,7 @@ select option{background:var(--s1)}
   </div>
 </div>
 </div>
-<div id="ldscr" style="position:fixed;inset:0;background:#0d0f18;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999"><div style="font-size:3.5rem;margin-bottom:12px">⚡</div><div style="color:#4f8ef7;font-weight:900;font-size:1.3rem;font-family:Arial">SecondShop PRO</div><div style="color:#5a6080;font-size:.8rem;margin-top:6px;font-family:Arial">Cargando...</div><div style="width:80px;height:3px;background:#1c2030;border-radius:2px;overflow:hidden;margin-top:16px"><div style="height:100%;background:#4f8ef7;border-radius:2px;animation:ldp 1.2s ease-in-out infinite" id="ldbar"></div></div></div><style>@keyframes ldp{0%,100%{width:15%}50%{width:85%}}</style><div id="wov">
+<div id="ldscr" style="position:fixed;inset:0;background:#0d0f18;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999"><div style="font-size:3.5rem;margin-bottom:12px">⚡</div><div style="color:#4f8ef7;font-weight:900;font-size:1.3rem;font-family:Arial">SecondShop PRO</div><div style="color:#5a6080;font-size:.8rem;margin-top:6px;font-family:Arial">Cargando...</div><div style="width:80px;height:3px;background:#1c2030;border-radius:2px;overflow:hidden;margin-top:16px"><div style="height:100%;background:#4f8ef7;border-radius:2px;animation:ldp 1.2s ease-in-out infinite"></div></div></div><style>@keyframes ldp{0%,100%{width:15%}50%{width:85%}}</style><div id="wov">
   <div id="wtop">
     <div style="font-size:.92rem;font-weight:800"><span style="color:var(--ac)">Second</span>Shop <span style="font-size:.72rem;color:var(--or)">🧑‍💼 Empleado</span></div>
     <div style="flex:1"></div>
@@ -3205,30 +3249,73 @@ function renderQuick(){
   }).join('') :
   '<div class="empty" style="padding:12px"><div class="ei" style="font-size:1.5rem">✅</div><p style="font-size:.75rem">Sin deudas activas</p></div>';
 
-  // Últimas ops hoy
-  const ops=[];
-  vHoy.forEach(x=>ops.push({type:'v',ref:x.ref,txt:x.art,amt:x.prix*(x.qty||1),ben:x.ben,date:x.date,hora:x.hora||''}));
-  DB.a.filter(x=>x.date===tod).forEach(x=>ops.push({type:'a',ref:x.ref,txt:x.art,amt:-x.prix,ben:0,date:x.date,hora:x.hora||''}));
-  DB.r.filter(x=>x.date===tod).forEach(x=>ops.push({type:'r',ref:x.ref,txt:x.dev,amt:0,ben:0,date:x.date,hora:x.hora||''}));
-  ops.sort((a,b)=>(b.hora||'').localeCompare(a.hora||''));
-  const totHoy=vHoy.reduce((s,x)=>s+x.prix*(x.qty||1),0);
-  const hEl=document.getElementById('qs-hoy-tot');
-  if(hEl) hEl.textContent=ops.length?'Total: '+fm(totHoy):'';
-  const oEl=document.getElementById('qs-ops');
-  if(oEl) oEl.innerHTML=ops.length ? ops.slice(0,8).map(o=>{
-    const ic={v:'💰',a:'🛒',r:'🔧'}[o.type];
-    const col={v:'var(--gr)',a:'var(--or)',r:'var(--ac)'}[o.type];
-    return `<div style="display:flex;align-items:center;gap:10px;padding:7px 8px;border-bottom:1px solid var(--bd)">
-      <span style="font-size:1.1rem">${ic}</span>
-      <div style="flex:1">
-        <div style="font-size:.8rem;font-weight:600">${o.txt}</div>
-        <div style="font-size:.65rem;color:var(--t2)">${o.ref} ${o.hora?'· '+o.hora:''}</div>
+  // ── RESUMEN DIARIO COMPLETO ──
+  const aHoy=DB.a.filter(x=>x.date===tod);
+  const rHoy2=DB.r.filter(x=>x.date===tod);
+  const totV2=vHoy.reduce((s,x)=>s+(x.prix*(x.qty||1)),0);
+  const totA2=aHoy.reduce((s,x)=>s+x.prix,0);
+  const totR2=rHoy2.reduce((s,x)=>s+(x.cout||0),0);
+  const totBen=vHoy.reduce((s,x)=>s+x.ben,0);
+  const margen=totV2>0?((totBen/totV2)*100).toFixed(0):0;
+
+  // Fecha
+  const fhEl=document.getElementById('qs-fecha-hoy');
+  if(fhEl) fhEl.textContent=new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
+
+  // Stats
+  const sv=document.getElementById('qs-v-tot'); if(sv) sv.textContent=fm(totV2);
+  const sn=document.getElementById('qs-v-num'); if(sn) sn.textContent=vHoy.length+' venta'+(vHoy.length!==1?'s':'');
+  const sa=document.getElementById('qs-a-tot'); if(sa) sa.textContent=fm(totA2);
+  const san=document.getElementById('qs-a-num'); if(san) san.textContent=aHoy.length+' compra'+(aHoy.length!==1?'s':'');
+  const sr=document.getElementById('qs-r-tot'); if(sr) sr.textContent=fm(totR2);
+  const srn=document.getElementById('qs-r-num'); if(srn) srn.textContent=rHoy2.length+' rep.';
+  const sb=document.getElementById('qs-ben-tot');
+  if(sb){sb.textContent=(totBen>=0?'+':'')+fm(totBen);sb.style.color=totBen>=0?'var(--gr)':'var(--rd)';}
+  const sbp=document.getElementById('qs-ben-pct'); if(sbp) sbp.textContent=margen+'% margen';
+
+  // Subtotals
+  const svs=document.getElementById('qs-v-subtot'); if(svs) svs.textContent=totV2?fm(totV2):'';
+  const sas=document.getElementById('qs-a-subtot'); if(sas) sas.textContent=totA2?'-'+fm(totA2):'';
+  const srs=document.getElementById('qs-r-subtot'); if(srs) srs.textContent=totR2?fm(totR2):'';
+
+  // Ventas list
+  const vEl=document.getElementById('qs-v-list');
+  if(vEl) vEl.innerHTML=vHoy.length?vHoy.map(v=>`
+    <div style="display:flex;align-items:center;gap:8px;padding:6px 12px;border-bottom:1px solid var(--bd)" onclick="selV(${v.id})">
+      <div style="flex:1;min-width:0">
+        <div style="font-size:.8rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${v.art}</div>
+        <div style="font-size:.65rem;color:var(--t2)">${v.ref} · ${v.hora||''} · ${v.cli||'—'} · ${v.pay||''}</div>
       </div>
-      ${o.type==='v'?`<div style="text-align:right"><div style="font-size:.85rem;font-weight:700;color:${col}">${fm(o.amt)}</div><div style="font-size:.62rem;color:${o.ben>=0?'var(--gr)':'var(--rd)'}">${o.ben>=0?'+':''}${fm(o.ben)}</div></div>`:''}
-      ${o.type==='a'?`<div style="font-size:.85rem;font-weight:700;color:var(--or)">-${fm(Math.abs(o.amt))}</div>`:''}
-    </div>`;
-  }).join('') :
-  '<div class="empty" style="padding:12px"><div class="ei" style="font-size:1.5rem">🌅</div><p style="font-size:.75rem">Sin operaciones hoy</p></div>';
+      <div style="text-align:right;flex-shrink:0">
+        <div style="font-size:.85rem;font-weight:800;color:var(--gr)">${fm(v.prix*(v.qty||1))}</div>
+        <div style="font-size:.62rem;color:${v.ben>=0?'var(--gr)':'var(--rd)'}">${v.ben>=0?'+':''}${fm(v.ben)}</div>
+      </div>
+    </div>`).join(''):
+    '<div style="padding:10px 12px;color:var(--t3);font-size:.78rem;text-align:center">Sin ventas hoy</div>';
+
+  // Compras list
+  const aEl=document.getElementById('qs-a-list');
+  if(aEl) aEl.innerHTML=aHoy.length?aHoy.map(a=>`
+    <div style="display:flex;align-items:center;gap:8px;padding:6px 12px;border-bottom:1px solid var(--bd)">
+      <div style="flex:1;min-width:0">
+        <div style="font-size:.8rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${a.art}</div>
+        <div style="font-size:.65rem;color:var(--t2)">${a.ref} · ${a.hora||''} · ${a.nom||'—'}</div>
+      </div>
+      <div style="font-size:.85rem;font-weight:800;color:var(--pu);flex-shrink:0">-${fm(a.prix)}</div>
+    </div>`).join(''):
+    '<div style="padding:10px 12px;color:var(--t3);font-size:.78rem;text-align:center">Sin compras hoy</div>';
+
+  // Reparaciones list
+  const rEl2=document.getElementById('qs-r-list');
+  if(rEl2) rEl2.innerHTML=rHoy2.length?rHoy2.map(r=>`
+    <div style="display:flex;align-items:center;gap:8px;padding:6px 12px;border-bottom:1px solid var(--bd)">
+      <div style="flex:1;min-width:0">
+        <div style="font-size:.8rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${r.dev}</div>
+        <div style="font-size:.65rem;color:var(--t2)">${r.ref} · ${r.hora||''} · ${r.cli||'—'}</div>
+      </div>
+      <div style="font-size:.85rem;font-weight:800;color:var(--or);flex-shrink:0">${r.cout?fm(r.cout):'—'}</div>
+    </div>`).join(''):
+    '<div style="padding:10px 12px;color:var(--t3);font-size:.78rem;text-align:center">Sin reparaciones hoy</div>';
 }
 // ══ INIT ══
 applyAll();updateB();
@@ -3243,8 +3330,79 @@ setInterval(()=>{
   const ci=document.getElementById('fb-cloud-info');
   if(ci) ci.textContent = fbConnected ? '☁️ Firebase: electro-hogar-a6935 — datos en la nube' : '📴 Firebase: sin conexión — datos locales seguros';
 },5000);
-// Auto-hide loader when JS is ready
-(function(){var ld=document.getElementById('ldscr');if(ld){ld.style.transition='opacity .5s';ld.style.opacity='0';setTimeout(function(){if(ld.parentNode)ld.parentNode.removeChild(ld);},500);}})();
+// ══ PRINT DIARIO ══
+function printDiario(){
+  const tod=today();
+  const vH=DB.v.filter(x=>x.date===tod);
+  const aH=DB.a.filter(x=>x.date===tod);
+  const rH=DB.r.filter(x=>x.date===tod);
+  const totV=vH.reduce((s,x)=>s+(x.prix*(x.qty||1)),0);
+  const totA=aH.reduce((s,x)=>s+x.prix,0);
+  const totR=rH.reduce((s,x)=>s+(x.cout||0),0);
+  const totB=vH.reduce((s,x)=>s+x.ben,0);
+  const shop=CFG.shop||'SecondShop PRO';
+  const fecha=new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  let html='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Diario '+tod+'</title>';
+  html+='<style>body{font-family:Arial,sans-serif;font-size:10pt;color:#000;padding:10mm}';
+  html+='h1{font-size:14pt;margin:0 0 2px}.sub{font-size:8pt;color:#666;margin-bottom:12px}';
+  html+='.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}';
+  html+='.stat{border:1px solid #ddd;border-radius:6px;padding:8px;text-align:center}';
+  html+='.stat .l{font-size:7pt;color:#888;text-transform:uppercase;font-weight:700}';
+  html+='.stat .v{font-size:14pt;font-weight:900;margin-top:2px}';
+  html+='.sec{margin-bottom:14px}.sec-t{background:#222;color:#fff;padding:5px 10px;font-size:8.5pt;font-weight:700;border-radius:4px;margin-bottom:6px}';
+  html+='table{width:100%;border-collapse:collapse}th{background:#444;color:#fff;padding:5px 8px;font-size:8pt;text-align:left}';
+  html+='td{padding:5px 8px;border-bottom:1px solid #eee;font-size:9pt}.tr{text-align:right;font-weight:700}';
+  html+='.tot td{background:#f5f5f5;font-weight:900;border-top:2px solid #333}';
+  html+='.pos{color:#0a7a3e}.neg{color:#c00}@page{size:A4;margin:10mm}</style></head><body>';
+  html+='<h1>'+shop+'</h1>';
+  html+='<div class="sub">INFORME DIARIO · '+fecha+'</div>';
+  html+='<div class="stats">';
+  html+='<div class="stat"><div class="l">Ventas</div><div class="v pos">'+fm(totV)+'</div><div style="font-size:7pt;color:#888">'+vH.length+' ops</div></div>';
+  html+='<div class="stat"><div class="l">Compras</div><div class="v" style="color:#6020c0">-'+fm(totA)+'</div><div style="font-size:7pt;color:#888">'+aH.length+' ops</div></div>';
+  html+='<div class="stat"><div class="l">Reparac.</div><div class="v" style="color:#c05000">'+fm(totR)+'</div><div style="font-size:7pt;color:#888">'+rH.length+' ops</div></div>';
+  html+='<div class="stat"><div class="l">Beneficio</div><div class="v '+(totB>=0?'pos':'neg')+'">'+(totB>=0?'+':'')+fm(totB)+'</div></div>';
+  html+='</div>';
+  if(vH.length){
+    html+='<div class="sec"><div class="sec-t">VENTAS</div>';
+    html+='<table><thead><tr><th>Ref</th><th>Articulo</th><th>Cliente</th><th>Hora</th><th>Pago</th><th>Precio</th><th>Benef.</th></tr></thead><tbody>';
+    vH.forEach(v=>{
+      html+='<tr><td>'+v.ref+'</td><td>'+v.art+'</td><td>'+(v.cli||'—')+'</td><td>'+(v.hora||'—')+'</td><td>'+(v.pay||'—')+'</td>';
+      html+='<td class="tr pos">'+fm(v.prix*(v.qty||1))+'</td><td class="tr '+(v.ben>=0?'pos':'neg')+'">'+(v.ben>=0?'+':'')+fm(v.ben)+'</td></tr>';
+    });
+    html+='<tr class="tot"><td colspan="5">TOTAL VENTAS</td><td class="tr pos">'+fm(totV)+'</td><td class="tr '+(totB>=0?'pos':'neg')+'">'+(totB>=0?'+':'')+fm(totB)+'</td></tr>';
+    html+='</tbody></table></div>';
+  }
+  if(aH.length){
+    html+='<div class="sec"><div class="sec-t">COMPRAS</div>';
+    html+='<table><thead><tr><th>Ref</th><th>Articulo</th><th>Vendedor</th><th>IMEI/Serie</th><th>Estado</th><th>Precio</th></tr></thead><tbody>';
+    aH.forEach(a=>{
+      html+='<tr><td>'+a.ref+'</td><td>'+a.art+'</td><td>'+(a.nom||'—')+'</td><td>'+(a.serie||'—')+'</td><td>'+(a.etat||'—')+'</td><td class="tr">'+fm(a.prix)+'</td></tr>';
+    });
+    html+='<tr class="tot"><td colspan="5">TOTAL COMPRAS</td><td class="tr">-'+fm(totA)+'</td></tr>';
+    html+='</tbody></table></div>';
+  }
+  if(rH.length){
+    html+='<div class="sec"><div class="sec-t">REPARACIONES</div>';
+    html+='<table><thead><tr><th>Ref</th><th>Dispositivo</th><th>Cliente</th><th>Averia</th><th>Estado</th><th>Precio</th></tr></thead><tbody>';
+    const sts=['Recibido','Diagnosticando','Reparando','Listo','Entregado'];
+    rH.forEach(r=>{
+      html+='<tr><td>'+r.ref+'</td><td>'+r.dev+'</td><td>'+(r.cli||'—')+'</td><td>'+(r.prob||r.cat2||'—')+'</td><td>'+(sts[r.ei]||'—')+'</td><td class="tr">'+(r.cout?fm(r.cout):'—')+'</td></tr>';
+    });
+    html+='</tbody></table></div>';
+  }
+  const neto=totV+totR-totA;
+  html+='<div style="margin-top:12px;padding:10px;background:#f9f9f9;border-radius:6px;font-size:9pt">';
+  html+='<b>Resultado del dia:</b> Ingresos '+fm(totV+totR)+' · Compras -'+fm(totA);
+  html+=' · <b class="'+(neto>=0?'pos':'neg')+'">Neto: '+(neto>=0?'+':'')+fm(neto)+'</b></div>';
+  html+='<div style="margin-top:16px;font-size:7pt;color:#aaa;border-top:1px solid #eee;padding-top:6px;text-align:center">'+shop+' · '+fecha+'</div>';
+  html+='<scr'+'ipt>window.onload=function(){window.print()}<'+'/script></body></html>';
+  const w=window.open('','_blank');
+  if(!w){toast('Activa los popups para imprimir','e');return;}
+  w.document.write(html);w.document.close();
+  toast('Abriendo informe diario...','s');
+}
+
+(function(){var l=document.getElementById('ldscr');if(l){l.style.transition='opacity .5s';l.style.opacity='0';setTimeout(function(){if(l.parentNode)l.parentNode.removeChild(l);},500);}})();
 </script>
 
 </body>
